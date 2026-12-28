@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Kampüs Panosu kuralları.
+// Giriş olmadığı için pano herkese açık. Bu kurallar yalnızca düzgün ilanların
+// eklenmesini ve ilanların yalnızca izin verilen alanlarının değişmesini sağlar.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ilanlar/{ilanId} {
+
+      // Herkes okur.
+      allow read: if true;
+
+      // Yeni ilan: tam olarak bu beş alan, doğru türde ve başlangıç değerinde.
+      allow create: if yeniIlanGecerli(request.resource.data);
+
+      // Güncelleme: ya oy bir artar ya da tamamlandi değişir. Başka alan değişmez.
+      allow update: if oyBirArtti() || tamamlandiDegisti();
+
+      // Uygulamadan silme yok. Uygunsuz ilanı proje sahibi Firebase konsolundan siler.
+      allow delete: if false;
+    }
+
+    function yeniIlanGecerli(ilan) {
+      return ilan.keys().hasOnly(['kategori', 'metin', 'oy', 'tamamlandi', 'olusturuldu'])
+        && ilan.keys().hasAll(['kategori', 'metin', 'oy', 'tamamlandi', 'olusturuldu'])
+        && ilan.kategori in ['soru', 'etkinlik', 'kayip', 'ikinciel']
+        && ilan.metin is string
+        && ilan.metin.size() >= 1
+        && ilan.metin.size() <= 200
+        && ilan.oy == 0
+        && ilan.tamamlandi == false
+        && ilan.olusturuldu == request.time;
+    }
+
+    function degisenAlanlar() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    function oyBirArtti() {
+      return degisenAlanlar().hasOnly(['oy'])
+        && request.resource.data.oy == resource.data.oy + 1;
+    }
+
+    function tamamlandiDegisti() {
+      return degisenAlanlar().hasOnly(['tamamlandi'])
+        && request.resource.data.tamamlandi is bool;
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# ---- Gerçek ayarlar ve anahtarlar: hiçbiri repoya girmez ----
+
+# Web uygulamasının Firebase ayarı (örneği: firebase-config.ornek.json)
+firebase-config.json
+
+# Mobil uygulamanın Firebase ayarları (flutterfire configure üretir)
+firebase_options.dart
+google-services.json
+GoogleService-Info.plist
+mobil/firebase.json
+
+# Bu klasörün hangi Firebase projesine bağlı olduğu
+.firebaserc
+
+# Ortam dosyaları ve hizmet hesabı anahtarları
+.env
+.env.*
+!.env.ornek
+*service-account*.json
+*serviceAccount*.json
+*adminsdk*.json
+client_secret*.json
+
+# İmza dosyaları
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+
+# Kişisel Claude Code dosyaları.
+# Ana klasördeki CLAUDE.md derste kullanılan yerel talimat dosyası; kendi
+# kopyanda paylaşmak istersen ilk satırı sil.
+/CLAUDE.md
+CLAUDE.local.md
+.claude/settings.local.json
+
+# ---- Kurulum ve derleme çıktıları ----
+node_modules/
+dist/
+build/
+.dart_tool/
+.firebase/
+*.apk
+*.aab
+*.ipa
+*.log
+
+# ---- İşletim sistemi ve editör ----
+.DS_Store
+Thumbs.db
+.idea/

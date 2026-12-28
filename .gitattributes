@@ -1,0 +1,4 @@
+# Satır sonları her bilgisayarda aynı olsun. Commit öncesi kontrol Windows'ta da çalışsın diye gerekli.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf

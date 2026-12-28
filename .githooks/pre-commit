@@ -1,0 +1,8 @@
+#!/bin/sh
+# Commit'ten önce anahtar ve gerçek ayar dosyası arar. Bulursa commit'i durdurur.
+if ! command -v node >/dev/null 2>&1; then
+  echo "Anahtar kontrolü için Node.js bulunamadı, commit durduruldu." >&2
+  echo "Commit'i Node.js'in çalıştığı bir terminalden yap." >&2
+  exit 1
+fi
+exec node araclar/anahtar-kontrol.mjs --commit
