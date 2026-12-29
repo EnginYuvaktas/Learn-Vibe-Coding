@@ -2,26 +2,29 @@
 
 29 Aralık 2026, çevrim içi. Anlatan: Engin Yuvaktaş.
 
-Boş bir klasörden başlayıp Kampüs Panosu'nun web uygulaması, sonra aynı veritabanına bağlı mobil uygulaması yazılıyor. Her görevin sonunda sonuç birlikte deneniyor.
+Boş bir klasörden başlayıp Kampüs Panosu'nun web uygulamasını, sonra aynı veritabanına bağlı mobil uygulamasını yazdık. Her adımın sonunda sonucu birlikte denedik.
+
+**Aynısını kendin yapmak için:** [Sıfırdan Kampüs Panosu](../../SIFIRDAN.md)
 
 ## Adımlar
 
 **Web**
 
-1. İlan formu ve canlı liste.
-2. Oy, sıralama ve kategori düğmeleri.
-3. Veritabanı kuralları.
-4. Yayın.
+1. Tasarım: iki taslaktan birini seçme.
+2. Pano: ilan formu, canlı liste ve kategori düğmeleri.
+3. Google girişi, tek oy ve veritabanı kuralları.
+4. İkinci el ilanında yapay zekâ ile fotoğraf ve fiyat tahmini.
+5. Yayın.
 
 **Mobil**
 
 1. Aynı ilanların canlı listesi.
-2. Oy ve tamamlandı işareti.
-3. Zaman kalırsa süzgeç ve koyu tema.
+2. Google girişi, oy ve tamamlandı işareti.
+3. Telefondan ilan yazma, cevap verme, silme ve süzme.
 
 ## Derste hazır olanlar
 
-Firebase projesi, Firestore veritabanı ve boş Flutter projesi dersten önce kuruldu. Aynı hazırlığı [kurulum rehberi](../../KURULUM.md) adım adım anlatıyor.
+Firebase projesi, Firestore veritabanı, Google girişinin ayarı, yapay zekâ servisi ve boş Flutter projesi dersten önce kuruldu. Aynı hazırlık [Sıfırdan belgesinin 2. bölümünde](../../SIFIRDAN.md#2-derste-görmediğin-hazırlık) listeli.
 
 ## Dosyalar
 

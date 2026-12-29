@@ -1,8 +1,10 @@
 # Kurulum rehberi
 
-Bu rehberle Kampüs Panosu'nu kendi bilgisayarında çalıştırır, kendi veritabanına bağlar, telefonuna kurar ve istersen kendi adresinde yayınlarsın. Adımları sırayla yap; her adımın sonunda ne görmen gerektiği yazıyor.
+Bu rehberle Kampüs Panosu'nun hazır kodunu kendi bilgisayarında çalıştırır, kendi veritabanına bağlar, telefonuna kurar ve istersen kendi adresinde yayınlarsın. Adımları sırayla yap; her adımın sonunda ne görmen gerektiği yazıyor.
 
 Herkes **kendi Firebase projesini** açar. Dersteki veritabanına bağlanmazsın, onun ayarları bu repoda yok.
+
+> Uygulamayı Claude Code ile baştan kendin yapmak istiyorsan ya da terminali ilk kez açacaksan [Sıfırdan Kampüs Panosu](SIFIRDAN.md) belgesinden başla.
 
 - [Neye ihtiyacın var?](#neye-ihtiyacın-var)
 - [1. Programları kur](#1-programları-kur)
@@ -23,11 +25,12 @@ Herkes **kendi Firebase projesini** açar. Dersteki veritabanına bağlanmazsın
 | --- | --- | --- | --- |
 | Web uygulamasını çalıştırmak ve yayınlamak | Windows, Mac ya da Linux | Google | Hayır |
 | Mobil uygulamayı tarayıcıda ya da Android'de çalıştırmak | Windows, Mac ya da Linux | Google | Hayır |
+| Yapay zekâ özelliklerini (fotoğraf, fiyat tahmini) kullanmak | Hangisi olursa | Google, Blaze planı | **Evet**, kart ister |
 | Web sayfasını iPhone'un ana ekranına eklemek | Hangisi olursa | Google | Hayır |
 | Mobil uygulamayı kendi iPhone'una kurmak | **Yalnızca Mac** | Google ve Apple | Hayır, ama 7 günde bir yeniden kurulur |
 | Uygulamayı TestFlight ya da App Store ile dağıtmak | Mac | Apple Developer Program | **Evet**, yıllık üyelik |
 
-Firebase'in ücretsiz planı (Spark) kart bilgisi istemez. Günlük kota 28 Aralık 2026'da Firestore için 50.000 okuma ve 20.000 yazmaydı. Kota dolarsa hizmet bir süre durur, sana fatura çıkmaz. Google Cloud'un deneme kredisine ihtiyacın yok.
+Firebase'in ücretsiz planı (Spark) kart bilgisi istemez. Günlük kota 28 Aralık 2026'da Firestore için 50.000 okuma ve 20.000 yazmaydı. Kota dolarsa hizmet bir süre durur, sana fatura çıkmaz. Google girişi de bu planda çalışır. Yapay zekâ özellikleri, derste yazıldığı hâliyle kart isteyen Blaze planını gerektirir. Kart istemeyen seçeneği [Sıfırdan belgesi](SIFIRDAN.md#10-yapay-zekâ-özellikleri) anlatıyor.
 
 ## 1. Programları kur
 
@@ -75,7 +78,7 @@ Sonra anahtar kontrolünü aç. Bu, gerçek bir anahtarı ya da ayar dosyasını
 git config core.hooksPath .githooks
 ```
 
-**Görmen gereken:** Klasörde `web`, `mobil` ve `firebase.json` durur. `web` ve `mobil` yoksa ders henüz bitmemiştir, kod dersten sonra eklenir. Bundan sonra "ana klasör" dediğim yer burası.
+**Görmen gereken:** Klasörde `web`, `mobil` ve `firebase.json` durur. `web` ve `mobil` yoksa uygulamanın kodu henüz eklenmemiştir. Bundan sonra "ana klasör" dediğim yer burası.
 
 ## 3. Firebase projeni aç
 
@@ -85,6 +88,7 @@ git config core.hooksPath .githooks
 2. Sol menüde **Databases & Storage > Firestore** bölümüne gir, **Create database**'e bas.
 3. Sürüm sorarsa **Standard**'ı seç. Konum olarak yakın bir yer seç, örneğin `europe-west3` (Frankfurt). Konum sonradan değişmez.
 4. **Production mode** ile başla. Bu modda veritabanı kapalı açılır; birazdan bu reponun kurallarını yükleyince uygulamaya açılacak.
+5. **Security > Authentication > Sign-in method** bölümünde **Google**'ı aç, bir destek e-postası seç, **Save**'e bas. Giriş ekranında bu adres görünebilir.
 
 **Terminalde,** ana klasörde Firebase aracını kur ve giriş yap. Giriş tarayıcıda açılır; kullanım istatistiği gibi soruları istediğin gibi cevaplayabilirsin.
 
@@ -116,6 +120,8 @@ firebase deploy --only firestore:rules
 
 **Görmen gereken:** Son komut "Deploy complete!" yazar. Konsolda Firestore'un **Rules** sekmesinde `ilanlar` ile başlayan kuralları görürsün.
 
+**Yapay zekâ özelliklerini de istiyorsan** (fiyat tahmini, fotoğraf) servisi ve App Check korumasını [Sıfırdan belgesinin 10. bölümündeki](SIFIRDAN.md#10-yapay-zekâ-özellikleri) gibi aç; dersteki kod **Agent Platform** seçeneğini kullanıyor. İstemiyorsan bu adımı geç. Uygulamanın kodu eklenince onu yapay zekâsız çalıştırmanın yolu da buraya yazılacak.
+
 <details>
 <summary>Bu ayarlar neden repoda yok, gizli mi?</summary>
 
@@ -133,7 +139,7 @@ npm install
 npm run dev
 ```
 
-**Görmen gereken:** Terminalde `http://localhost:5173` gibi bir adres çıkar. Tarayıcıda aç ve bir ilan yaz. İlan listede hemen görünür, Firebase konsolunda da `ilanlar` altında belirir.
+**Görmen gereken:** Terminalde `http://localhost:5173` gibi bir adres çıkar. Tarayıcıda aç, Google ile gir ve bir ilan yaz. İlan listede hemen görünür, Firebase konsolunda da `ilanlar` altında belirir.
 
 Durdurmak için terminalde `Ctrl+C`'ye bas.
 
@@ -171,6 +177,8 @@ flutter run -d chrome
 
 **Görmen gereken:** İlk derleme uzun sürer. Uygulama açılınca web'de yazdığın ilanlar listede görünür. Web'den yeni bir ilan yaz, mobilde kendiliğinden belirsin.
 
+**Google girişi telefonda ek ayar ister.** Android'de uygulamanın SHA-1 imza değerini Firebase konsolunda **Project settings** altındaki Android uygulamana eklersin, sonra `flutterfire configure` komutunu yinelersin. iPhone'un ayarı uygulamanın koduyla birlikte buraya yazılacak. Giriş yapmadan da listeyi okuyabilirsin.
+
 ## 6. Android telefona kur
 
 Telefonunda Android 7.0 ya da üstü olmalı.
@@ -200,7 +208,7 @@ flutter build apk
 
 Dosya `mobil/build/app/outputs/flutter-apk/app-release.apk` yolunda oluşur. Telefona gönder ve aç. Android, dosyayı açtığın uygulamaya **bilinmeyen uygulama yükleme** izni ister; yalnızca güvendiğin dosya için ver.
 
-- Bu dosya senin Firebase projene bağlıdır. Kuran herkes senin panona yazar.
+- Bu dosya senin Firebase projene bağlıdır. Kuran ve giriş yapan herkes senin panona yazar.
 - Dosya deneme imzasıyla gelir. Google Play için [kendi imzanı oluşturman](https://docs.flutter.dev/deployment/android) gerekir.
 - Android, geliştiricisi doğrulanmamış uygulamaların kurulumunu ülke ülke kısıtlıyor. 28 Aralık 2026'da Türkiye listede yoktu, dünya geneline 2027'de yayılması planlanıyor. Kabloyla kurulum bundan etkilenmiyor. Öğrenciler için 50 cihaza kadar ücretsiz bir hesap türü de var. Güncel durum [Android'in sayfasında](https://developer.android.com/developer-verification/guides).
 
@@ -261,11 +269,11 @@ Kodda bir değişiklik yapınca iki komutu yeniden çalıştırman yeter.
 
 ## 9. Panonu yönet
 
-Uygulamada giriş yok; adresi bilen herkes ilan yazabilir. Bu yüzden:
+Panoyu herkes okur, Google ile giren herkes yazar. Kişi yalnızca kendi ilanını tamamlar ya da siler. Panonun sahibi olarak sana düşenler:
 
-- **Uygunsuz ilanı sen silersin.** Firebase konsolunda Firestore'u aç, `ilanlar` altında kaydı bul ve sil. Web'den ve telefondan kendiliğinden kaybolur. Uygulamadan silmek kurallarla kapalı.
+- **Uygunsuz ilanı sen silersin.** Firebase konsolunda Firestore'u aç, `ilanlar` altında kaydı bul ve sil. Web'den ve telefondan kendiliğinden kaybolur. Uygulamada yönetici düğmesi yok.
 - **İlanlara kişisel bilgi yazılmasın.** Ad, telefon ve adres herkese görünür. Bunu kullananlara söyle.
-- **Panoyu yazmaya kapatmak istersen** `firestore.rules` dosyasında `allow create` ve `allow update` satırlarını `if false;` yap ve kuralları yeniden yükle. Okumak açık kalır.
+- **Panoyu yazmaya kapatmak istersen** `firestore.rules` dosyasında `allow create` ve bütün `allow update` koşullarını `if false;` yap ve kuralları yeniden yükle. Okumak açık kalır.
 
 Kuralların ne yaptığı `firestore.rules` dosyasının içinde Türkçe açıklamalarla yazıyor.
 
@@ -281,7 +289,8 @@ Kuralların ne yaptığı `firestore.rules` dosyasının içinde Türkçe açık
 | `firebase-config.json` bulunamıyor | 3. adımdaki ayar dosyası oluşmadı. | Ana klasörde `firebase apps:sdkconfig WEB --out firebase-config.json` çalıştır. |
 | `firebase_options.dart` bulunamıyor | Mobil uygulama projene bağlanmadı. | `mobil` klasöründe `flutterfire configure` çalıştır. |
 | `google-services.json is missing` | Android bağlantı dosyası yok. | Aynı komut, platformlar arasında `android` olsun. |
-| `Missing or insufficient permissions` | Kurallar yüklenmedi ya da ilan kurallara uymuyor. | Ana klasörde `firebase deploy --only firestore:rules` çalıştır. Metin 1-200 karakter olmalı. |
+| `Missing or insufficient permissions` | Kurallar yüklenmedi ya da ilan kurallara uymuyor. | Ana klasörde `firebase deploy --only firestore:rules` çalıştır. Giriş yaptığına ve metnin 1-200 karakter olduğuna bak. |
+| `auth/unauthorized-domain` | Sayfanın adresi izinli alan adları arasında değil. | Konsolda **Authentication > Settings > Authorized domains** listesine alan adını ekle. |
 | Yazma kapalı, hiç ilan eklenmiyor | Kökteki kurallar yazmayı kapatıyor olabilir. | `dersler/01-web-ve-mobil/firestore.rules` dosyasını ana klasöre kopyala ve kuralları yükle. |
 | Liste boş, konsolda da `ilanlar` yok | Henüz ilan yazılmadı. | Web'den bir ilan yaz, koleksiyon kendiliğinden oluşur. |
 | `No Firebase project` ya da yanlış projeye bağlanıyor | Klasör bir projeye bağlı değil. | Ana klasörde `firebase use --add` ile projeni seç. |
@@ -297,14 +306,16 @@ Pano bilerek küçük tutuldu. Ekleyebileceğin şeyler, kolaydan zora:
 
 - **Arama:** İlan metninde arama kutusu. Yeni bir hizmet gerekmez.
 - **Etkinlik tarihi:** Etkinlik ilanlarına tarih alanı, geçmiş etkinlikleri gizleme. Yeni alan eklediğinde `firestore.rules` dosyasını da güncelle.
-- **Giriş:** Firebase Authentication ile giriş. Böylece herkes yalnızca kendi ilanını düzenler ve siler, bir kişi bir kez oy verir. Ücretsiz planda çalışır.
-- **Fotoğraf:** Kayıp eşya ve ikinci el ilanlarına resim. Cloud Storage for Firebase, kart bilgisi isteyen Blaze planını gerektirir.
+- **Şikâyet düğmesi:** Uygunsuz ilanı bildirme ve belli sayıda bildirimde gizleme.
+- **Benzer soru:** Yeni soru gönderilmeden önce daha önce cevaplanmış benzerini gösterme. İstek metni [Sıfırdan belgesinde](SIFIRDAN.md#10-yapay-zekâ-özellikleri).
+- **Telefonda yapay zekâ:** Fotoğraf üretme ve fiyat tahmini derste yalnızca web'e eklendi.
+- **Kendi fotoğrafın:** Kayıp eşya ilanına telefondan resim ekleme. Küçültülmüş resim ilanın içinde durabilir; büyük dosyalar için Cloud Storage, yani Blaze planı gerekir.
 - **Bildirim:** Yeni ilan gelince telefona haber verme. Firebase Cloud Messaging ücretsizdir. Otomatik göndermek için Cloud Functions, yani Blaze planı gerekir. iPhone'da ücretli Apple üyeliği de ister.
 
-Uygulamayı derste gördüğün gibi [Claude Code](https://code.claude.com/docs/en/overview) ile geliştirebilirsin. Claude Code ücretli bir Claude aboneliği ya da Console hesabı ister; uygulamayı çalıştırmak için gerekli değildir. Hangi araçla yazarsan yaz, okumadığın kodu yayınlama.
+Uygulamayı derste gördüğün gibi Claude Code ile geliştirebilirsin; nasıl kurulacağı ve kullanılacağı [Sıfırdan belgesinde](SIFIRDAN.md#6-claude-codeu-kur-ve-tanı). Claude Code ücretli bir Claude aboneliği ya da Console hesabı ister; uygulamayı çalıştırmak için gerekli değildir. Hangi araçla yazarsan yaz, okumadığın kodu yayınlama.
 
 Yaptığını herkesle paylaşmak istersen [katkı notuna](CONTRIBUTING.md) bak.
 
 ---
 
-Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. Web kısmı, veritabanı kuralları ve mobil uygulamanın tarayıcı derlemesi Linux'ta denendi. Firebase hesabı isteyen komutlar, Windows, Android telefon ve iPhone adımları resmî belgelere göre yazıldı, henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.
+Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. 29 Aralık'ta Google girişi ve yeni veritabanı kuralları eklendi. Web'in derlenmesi, veritabanı kuralları ve mobil iskeletin tarayıcı derlemesi Linux'ta denendi. Windows, Android telefon ve gerçek iPhone adımları resmî belgelere göre yazıldı, henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.

@@ -3,17 +3,21 @@ Learnin coding with AI code agents
 
 Bu repoda Engin Yuvaktaş'ın vibe coding derslerinin kodu, sunumları ve notları var. İlk dersin uygulaması **Kampüs Panosu**. Kod açık: indir, kendi kopyanı kur, geliştir.
 
-**[Kurulum rehberine git](KURULUM.md)**
+Nereden başlamalısın?
+
+- **Aynısını baştan kendin yapmak istiyorsan:** [Sıfırdan Kampüs Panosu](SIFIRDAN.md). Hesaplar, izinler, terminal, Claude Code ve dersteki bütün adımlar.
+- **Hazır kodu indirip çalıştırmak istiyorsan:** [Kurulum rehberi](KURULUM.md).
 
 ## Kampüs Panosu
 
-Kampüsteki sorular, etkinlikler, kayıp eşyalar ve ikinci el ilanları için ortak bir pano. Bir web uygulaması ve bir mobil uygulama aynı veritabanını kullanır: web'de yazılan ilan telefonda anında görünür. Kodu 29 Aralık 2026'daki çevrim içi derste Claude Code ile canlı yazılıyor.
+Kampüsteki sorular, etkinlikler, kayıp eşyalar ve ikinci el ilanları için ortak bir pano. Bir web uygulaması ve bir mobil uygulama aynı veritabanını kullanır: web'de yazılan ilan telefonda anında görünür. 29 Aralık 2026'daki çevrim içi derste Claude Code ile canlı yazıldı.
 
-> **Durum:** Uygulamanın kodu, yani `web` ve `mobil` klasörleri, ders bitince eklenecek.
+> **Durum:** Uygulamanın kodu, yani `web` ve `mobil` klasörleri, henüz eklenmedi. O zamana kadar sıfırdan anlatan belgeyi izleyebilirsin.
 
-- Kategori seçip ilan yazarsın: soru, etkinlik, kayıp eşya ya da ikinci el.
-- İlanlara oy verirsin, çok oy alan üste çıkar.
-- Cevaplanan, bulunan ya da satılan ilan tamamlandı diye işaretlenir.
+- Panoyu herkes okur. Google ile girince yazarsın: soru, etkinlik, kayıp eşya ya da ikinci el.
+- Her ilana bir oy verirsin, çok oy alan üste çıkar.
+- Kendi ilanını tamamlandı diye işaretler ya da silersin.
+- Web'de ikinci el ilanı için yapay zekâ fotoğraf üretir ve fiyat tahmin eder.
 - Liste web'de ve mobilde kendiliğinden güncellenir.
 
 ## Kurmadan dene
@@ -28,7 +32,7 @@ Kod yazmadan yalnızca uygulamayı görmek istersen:
 
 ## Kendi kopyanı kur
 
-**[Kurulum rehberi](KURULUM.md)** her şeyi baştan anlatıyor: gerekenler, Firebase projesi, web, mobil, Android'e ve iPhone'a kurma, yayınlama ve sık görülen hatalar. Windows, Mac ve Linux için yazıldı; ücretsiz bir Google hesabı yeter. Mobil uygulamayı kendi derlemenle iPhone'a kurmak için Mac gerekir.
+**[Kurulum rehberi](KURULUM.md)** her şeyi baştan anlatıyor: gerekenler, Firebase projesi, web, mobil, Android'e ve iPhone'a kurma, yayınlama ve sık görülen hatalar. Windows, Mac ve Linux için yazıldı; ücretsiz bir Google hesabı yeter, yalnızca yapay zekâ özellikleri kart isteyen bir plan ister. Mobil uygulamayı kendi derlemenle iPhone'a kurmak için Mac gerekir.
 
 Herkes kendi Firebase projesini açar. Bu repoda gerçek ayar dosyası ya da anahtar yoktur.
 
@@ -39,6 +43,8 @@ Herkes kendi Firebase projesini açar. Bu repoda gerçek ayar dosyası ya da ana
 | Web uygulaması | React, TypeScript, Vite |
 | Mobil uygulama | Flutter |
 | Veritabanı | Firebase Firestore |
+| Giriş | Firebase Authentication, Google ile |
+| Yapay zekâ | Firebase AI Logic, App Check ile |
 | Yayın | Firebase Hosting |
 
 İlanlar Firestore'da `ilanlar` koleksiyonunda durur:
@@ -47,23 +53,28 @@ Herkes kendi Firebase projesini açar. Bu repoda gerçek ayar dosyası ya da ana
 | --- | --- | --- |
 | `kategori` | yazı | `soru`, `etkinlik`, `kayip` ya da `ikinciel` |
 | `metin` | yazı | 1-200 karakter |
-| `oy` | sayı | 0'dan başlar, her oyda bir artar |
+| `sahip` | yazı | İlanı yazanın kullanıcı kimliği |
+| `oyVerenler` | liste | Oy verenlerin kimlikleri; oy sayısı bu listenin uzunluğu |
 | `tamamlandi` | doğru/yanlış | `false` ile başlar; cevaplandı, bulundu ya da satıldı |
 | `olusturuldu` | zaman | Sunucunun saati |
+| `fotograflar` | liste | İsteğe bağlı, en çok 3 küçük JPEG |
+| `fiyat` | yazı | İsteğe bağlı fiyat aralığı |
+| `cevap` | yazı | Yalnızca sorularda, bir kez yazılır |
 
-Kimin ne yazabileceğini `firestore.rules` belirler: herkes okur, yalnızca düzgün ilanlar eklenir, uygulamadan silme yoktur.
+Kimin ne yazabileceğini `firestore.rules` belirler: herkes okur, giren kişi yazar, herkes yalnızca kendi ilanını tamamlar ya da siler.
 
 ## Klasörler
 
 ```
-web/                         web uygulaması (ders bitince)
-mobil/                       Flutter uygulaması (ders bitince)
+web/                         web uygulaması (eklenecek)
+mobil/                       Flutter uygulaması (eklenecek)
 dersler/                     ders notları ve sunumlar
 araclar/                     commit'ten önce anahtar arayan kontrol
 firebase.json                Firebase yayın ayarı
-firestore.rules              veritabanı kuralları (ders bitince)
+firestore.rules              veritabanı kuralları (kodla birlikte eklenecek)
 firebase-config.ornek.json   ayar dosyasının örneği
-KURULUM.md                   kurulum rehberi
+SIFIRDAN.md                  dersteki uygulamayı baştan yapma
+KURULUM.md                   hazır kodu çalıştırma
 ```
 
 Ders notları ve sunumlar [dersler](dersler/README.md) klasöründe.

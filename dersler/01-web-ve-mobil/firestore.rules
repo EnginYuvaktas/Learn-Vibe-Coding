@@ -1,50 +1,79 @@
 rules_version = '2';
 
 // Kampüs Panosu kuralları.
-// Giriş olmadığı için pano herkese açık. Bu kurallar yalnızca düzgün ilanların
-// eklenmesini ve ilanların yalnızca izin verilen alanlarının değişmesini sağlar.
+// Panoyu herkes okur. Yazmak, oy vermek ve cevaplamak için giriş gerekir.
+// Herkes bir ilana tek oy verir, yalnızca kendi ilanını tamamlar ya da siler.
 
 service cloud.firestore {
   match /databases/{database}/documents {
     match /ilanlar/{ilanId} {
 
+      function girisli() {
+        return request.auth != null;
+      }
+
+      function benim() {
+        return girisli() && resource.data.get('sahip', '') == request.auth.uid;
+      }
+
+      // Güncellemede verilen alandan başka hiçbir şey değişmemiş olmalı.
+      function yalnizca(alan) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([alan]);
+      }
+
+      function yaziOlur(yazi, enCok) {
+        return yazi is string && yazi.size() >= 1 && yazi.size() <= enCok;
+      }
+
+      // Fotoğraf ilanın içinde yazı olarak durur. 150 KB'lık bir JPEG,
+      // yazıya çevrilince yaklaşık 205 bin karakter olur.
+      function fotografOlur(fotograflar, sira) {
+        return fotograflar.size() <= sira
+          || (yaziOlur(fotograflar[sira], 210000)
+            && fotograflar[sira].matches('data:image/jpeg;base64,.*'));
+      }
+
+      function yeniIlanGecerli(ilan) {
+        return ilan.keys().hasAll(['kategori', 'metin', 'sahip', 'oyVerenler', 'tamamlandi', 'olusturuldu'])
+          && ilan.keys().hasOnly(['kategori', 'metin', 'sahip', 'oyVerenler', 'tamamlandi', 'olusturuldu', 'fotograflar', 'fiyat'])
+          && ilan.kategori in ['soru', 'etkinlik', 'kayip', 'ikinciel']
+          && yaziOlur(ilan.metin, 200)
+          && ilan.sahip == request.auth.uid
+          && ilan.oyVerenler == []
+          && ilan.tamamlandi == false
+          && ilan.olusturuldu == request.time
+          && (!('fiyat' in ilan) || yaziOlur(ilan.fiyat, 60))
+          && (!('fotograflar' in ilan)
+            || (ilan.fotograflar is list
+              && ilan.fotograflar.size() <= 3
+              && fotografOlur(ilan.fotograflar, 0)
+              && fotografOlur(ilan.fotograflar, 1)
+              && fotografOlur(ilan.fotograflar, 2)));
+      }
+
       // Herkes okur.
       allow read: if true;
 
-      // Yeni ilan: tam olarak bu beş alan, doğru türde ve başlangıç değerinde.
-      allow create: if yeniIlanGecerli(request.resource.data);
+      // Giren kişi yalnızca kendi adına, kurallara uyan ilan ekler.
+      allow create: if girisli() && yeniIlanGecerli(request.resource.data);
 
-      // Güncelleme: ya oy bir artar ya da tamamlandi değişir. Başka alan değişmez.
-      allow update: if oyBirArtti() || tamamlandiDegisti();
+      // Oy: herkes listeye bir kez, yalnızca kendini ekler.
+      allow update: if girisli() && yalnizca('oyVerenler')
+        && !(request.auth.uid in resource.data.get('oyVerenler', []))
+        && request.resource.data.oyVerenler == resource.data.get('oyVerenler', []).concat([request.auth.uid]);
 
-      // Uygulamadan silme yok. Uygunsuz ilanı proje sahibi Firebase konsolundan siler.
-      allow delete: if false;
-    }
-
-    function yeniIlanGecerli(ilan) {
-      return ilan.keys().hasOnly(['kategori', 'metin', 'oy', 'tamamlandi', 'olusturuldu'])
-        && ilan.keys().hasAll(['kategori', 'metin', 'oy', 'tamamlandi', 'olusturuldu'])
-        && ilan.kategori in ['soru', 'etkinlik', 'kayip', 'ikinciel']
-        && ilan.metin is string
-        && ilan.metin.size() >= 1
-        && ilan.metin.size() <= 200
-        && ilan.oy == 0
-        && ilan.tamamlandi == false
-        && ilan.olusturuldu == request.time;
-    }
-
-    function degisenAlanlar() {
-      return request.resource.data.diff(resource.data).affectedKeys();
-    }
-
-    function oyBirArtti() {
-      return degisenAlanlar().hasOnly(['oy'])
-        && request.resource.data.oy == resource.data.oy + 1;
-    }
-
-    function tamamlandiDegisti() {
-      return degisenAlanlar().hasOnly(['tamamlandi'])
+      // Tamamlandı işaretini yalnızca ilanın sahibi değiştirir.
+      allow update: if benim() && yalnizca('tamamlandi')
         && request.resource.data.tamamlandi is bool;
+
+      // Sorunun cevabı bir kez yazılır, sonra değişmez.
+      allow update: if girisli() && yalnizca('cevap')
+        && resource.data.kategori == 'soru'
+        && !('cevap' in resource.data)
+        && yaziOlur(request.resource.data.cevap, 300);
+
+      // İlanı yalnızca sahibi siler.
+      allow delete: if benim();
     }
   }
 }
