@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ilanlar/{ilan} {
+      function girisli() {
+        return request.auth != null;
+      }
+      function benim() {
+        return girisli() && resource.data.get('sahip', '') == request.auth.uid;
+      }
+      function yalnizca(alan) {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly([alan]);
+      }
+      function yaziOlur(yazi, enCok) {
+        return yazi is string && yazi.size() >= 1 && yazi.size() <= enCok;
+      }
+      // 150 KB'lık bir JPEG, yazıya çevrilince yaklaşık 205 bin karakter olur.
+      function fotografOlur(fotograflar, sira) {
+        return fotograflar.size() <= sira
+          || (yaziOlur(fotograflar[sira], 210000) && fotograflar[sira].matches('data:image/jpeg;base64,.*'));
+      }
+
+      // Panoyu herkes okur.
+      allow read: if true;
+
+      // Giren kişi yalnızca kendi adına, kurallara uyan ilan ekler.
+      allow create: if girisli()
+        && request.resource.data.keys().hasAll(['kategori', 'metin', 'sahip', 'oyVerenler', 'tamamlandi', 'olusturuldu'])
+        && request.resource.data.keys().hasOnly(['kategori', 'metin', 'sahip', 'oyVerenler', 'tamamlandi', 'olusturuldu', 'fotograflar', 'fiyat'])
+        && request.resource.data.kategori in ['soru', 'etkinlik', 'kayip', 'ikinciel']
+        && yaziOlur(request.resource.data.metin, 200)
+        && request.resource.data.sahip == request.auth.uid
+        && request.resource.data.oyVerenler == []
+        && request.resource.data.tamamlandi == false
+        && request.resource.data.olusturuldu == request.time
+        && (!('fiyat' in request.resource.data) || yaziOlur(request.resource.data.fiyat, 60))
+        && (!('fotograflar' in request.resource.data)
+          || (request.resource.data.fotograflar is list
+            && request.resource.data.fotograflar.size() <= 3
+            && fotografOlur(request.resource.data.fotograflar, 0)
+            && fotografOlur(request.resource.data.fotograflar, 1)
+            && fotografOlur(request.resource.data.fotograflar, 2)));
+
+      // Oy: herkes listeye bir kez, yalnızca kendini ekler.
+      allow update: if girisli() && yalnizca('oyVerenler')
+        && !(request.auth.uid in resource.data.get('oyVerenler', []))
+        && request.resource.data.oyVerenler == resource.data.get('oyVerenler', []).concat([request.auth.uid]);
+
+      // Tamamlandı işaretini yalnızca ilanın sahibi değiştirir.
+      allow update: if benim() && yalnizca('tamamlandi') && request.resource.data.tamamlandi is bool;
+
+      // Sorunun cevabı bir kez yazılır, sonra değişmez.
+      allow update: if girisli() && yalnizca('cevap')
+        && resource.data.kategori == 'soru'
+        && !('cevap' in resource.data)
+        && yaziOlur(request.resource.data.cevap, 300);
+
+      // İlanı yalnızca sahibi siler.
+      allow delete: if benim();
+    }
+  }
+}

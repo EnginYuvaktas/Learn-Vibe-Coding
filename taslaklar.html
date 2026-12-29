@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kampüs Panosu: iki taslak</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #d9dcdf; color: #1b1f23; font: 17px/1.45 system-ui, sans-serif; padding: 24px; }
+  .iki { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 28px; max-width: 1360px; margin: auto; }
+  .taslak > h2 { font-size: 22px; }
+  .taslak > p { margin: 2px 0 14px; }
+  .taslak > .asama { font-size: 15px; font-weight: 600; margin: 22px 0 8px; }
+  button, textarea, input { font: inherit; color: inherit; }
+  button { cursor: pointer; white-space: nowrap; }
+  textarea { width: 100%; resize: vertical; display: block; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend, .etiketli { padding: 0; font-size: 15px; }
+  input[type=radio] { position: absolute; opacity: 0; }
+  label { cursor: pointer; }
+  label:has(:focus-visible), button:focus-visible, textarea:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+  .ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .secenekler { display: flex; flex-wrap: wrap; }
+  .ekran h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.01em; }
+
+  /* A: düz liste, tek renk */
+  .a .ekran { background: #fff; color: #1d2420; padding: 28px; }
+  .a button { background: #fff; border: 1px solid #b9c4be; border-radius: 6px; padding: 8px 14px; }
+  .a .ana { background: #17694d; border-color: #17694d; color: #fff; font-weight: 600; }
+  .a .giris { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
+  .a form { display: grid; gap: 14px; justify-items: start; margin-top: 22px; }
+  .a legend, .a .etiketli { color: #55605a; }
+  .a .etiketli { width: 100%; }
+  .a textarea { margin-top: 4px; border: 1px solid #b9c4be; border-radius: 6px; padding: 10px 12px; color: #1d2420; font-size: 17px; }
+  .a .secenekler { gap: 4px 20px; }
+  .a .secenekler label { padding: 6px 0; border-bottom: 2px solid transparent; color: #55605a; }
+  .a .secenekler label:has(:checked) { color: #17694d; border-color: #17694d; font-weight: 600; }
+  .a ul { list-style: none; padding: 0; margin-top: 24px; }
+  .a li { border-top: 1px solid #dfe4e1; padding: 14px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .a .kategori { color: #17694d; font-size: 15px; font-weight: 600; }
+  .a .cevap { margin-top: 4px; color: #55605a; }
+
+  /* B: renkli kartlar, yuvarlak yazı */
+  .b .ekran { background: #e9edf8; color: #1c2340; padding: 28px; font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
+  .b h1 { font-weight: 800; }
+  .b button { background: #fff; border: 0; border-radius: 99px; padding: 9px 18px; font-weight: 600; }
+  .b .ana { background: #3446c9; color: #fff; }
+  .b .giris { background: #3446c9; color: #fff; border-radius: 16px; padding: 20px; margin-top: 16px; display: grid; gap: 14px; justify-items: start; }
+  .b form { background: #fff; border-radius: 16px; padding: 18px; margin-top: 18px; display: grid; gap: 14px; }
+  .b form .ana { justify-self: start; }
+  .b textarea { border: 0; background: #f0f2fa; border-radius: 10px; padding: 12px; margin-top: 4px; font-size: 17px; }
+  .b .tur { display: grid; grid-template-columns: 1fr 1fr; background: #e9edf8; border-radius: 12px; padding: 4px; }
+  .b .tur label { text-align: center; padding: 8px; border-radius: 9px; font-weight: 600; }
+  .b .tur label:has(:checked) { background: #fff; color: #3446c9; }
+  .b form:has(.soru-sec:checked) .ilan-turu { display: none; }
+  .b .ilan-turu .secenekler { gap: 8px; margin-top: 6px; }
+  .b .ilan-turu label { border-radius: 99px; padding: 6px 14px; background: var(--zemin); border: 2px solid transparent; }
+  .b .ilan-turu label:has(:checked) { border-color: #1c2340; font-weight: 600; }
+  .b ul { list-style: none; padding: 0; margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; align-items: start; }
+  .b li { background: var(--zemin); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .b li > div { flex: 1; }
+  .b .kategori { font-size: 15px; font-weight: 700; }
+  .b .cevap { margin-top: 6px; }
+  .b form:not(:has(.ikinciel-sec:checked)) .yardim, .b form:has(.soru-sec:checked) .yardim { display: none; }
+  .b .yardim { display: grid; gap: 12px; }
+  .b .yardim button { background: #e9edf8; color: #3446c9; }
+  .b .satir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .b .kucuk { font-size: 15px; }
+  .b .kareler { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .b .kareler label { border-radius: 14px; padding: 4px; border: 3px solid transparent; text-align: center; font-size: 15px; }
+  .b .kareler label:has(:checked) { border-color: #3446c9; color: #3446c9; font-weight: 600; }
+  .b .kareler input { position: absolute; opacity: 0; }
+  .b .kareler span::before { content: "Seç"; }
+  .b .kareler :checked ~ span::before { content: "Seçildi"; }
+  .b svg { display: block; width: 100%; border-radius: 9px; }
+  .b .fiyat-sec { display: flex; align-items: center; gap: 8px; }
+  .b .fiyat-sec input { width: 20px; height: 20px; accent-color: #3446c9; }
+  .b li > div { width: 100%; }
+  .b .fiyat { font-weight: 700; }
+  .b li svg { margin: 10px 0 4px; }
+  .soru { --zemin: #cfdcff; } .etkinlik { --zemin: #ffe08f; } .kayip { --zemin: #ffcfc4; } .ikinciel { --zemin: #c3ebcf; }
+</style>
+</head>
+<body>
+<main class="iki">
+
+  <section class="taslak a">
+    <h2>A: Düz liste</h2>
+    <p>Beyaz zemin, tek yeşil, ince çizgiler. Dört kategori tek satırda.</p>
+
+    <p class="asama">Girişten önce</p>
+    <div class="ekran">
+      <h1>Kampüs Panosu</h1>
+      <div class="giris">
+        <p>Panoyu herkes okur. Soru sormak, ilan yazmak ve oy vermek için giriş yap.</p>
+        <button type="button" class="ana">Google ile giriş yap</button>
+      </div>
+    </div>
+
+    <p class="asama">Girişten sonra</p>
+    <div class="ekran">
+      <div class="ust"><h1>Kampüs Panosu</h1><button type="button">Çıkış yap</button></div>
+      <form onsubmit="return false">
+        <fieldset>
+          <legend>Ne paylaşıyorsun?</legend>
+          <div class="secenekler">
+            <label><input type="radio" name="a" checked>Soru</label>
+            <label><input type="radio" name="a">Etkinlik</label>
+            <label><input type="radio" name="a">Kayıp eşya</label>
+            <label><input type="radio" name="a">İkinci el</label>
+          </div>
+        </fieldset>
+        <label class="etiketli">Yazın<textarea rows="2" maxlength="200">Yemekhane bugün kaçta açılıyor?</textarea></label>
+        <button class="ana">Paylaş</button>
+      </form>
+      <ul>
+        <li><div><p class="kategori">Soru</p><p>Kütüphane hafta sonu açık mı?</p><p class="cevap">Cevap: Evet, 22.00’ye kadar.</p></div><button type="button">Oy ver · 8</button></li>
+        <li><div><p class="kategori">Etkinlik</p><p>Perşembe 18.00’de satranç turnuvası var.</p></div><button type="button">Oy ver · 5</button></li>
+        <li><div><p class="kategori">Kayıp eşya</p><p>B blokta siyah bir şemsiye buldum.</p></div><button type="button">Oy ver · 3</button></li>
+        <li><div><p class="kategori">İkinci el</p><p>Az kullanılmış çalışma lambası</p></div><button type="button">Oy ver · 1</button></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="taslak b">
+    <h2>B: Renkli kartlar</h2>
+    <p>Mavi zemin, yuvarlak yazı, her kategoriye bir renk. Önce soru mu ilan mı seçilir. İkinci el ilanında yapay zekâ fotoğraf üretir ve fiyat tahmin eder.</p>
+
+    <p class="asama">Girişten önce</p>
+    <div class="ekran">
+      <h1>Kampüs Panosu</h1>
+      <div class="giris">
+        <p>Panoyu herkes okur. Soru sormak, ilan yazmak ve oy vermek için giriş yap.</p>
+        <button type="button" style="color:#1c2340">Google ile giriş yap</button>
+      </div>
+    </div>
+
+    <p class="asama">Girişten sonra</p>
+    <div class="ekran">
+      <div class="ust"><h1>Kampüs Panosu</h1><button type="button">Çıkış yap</button></div>
+      <form onsubmit="return false">
+        <div class="tur" role="radiogroup" aria-label="Ne paylaşıyorsun?">
+          <label><input type="radio" name="b" class="soru-sec">Soru sor</label>
+          <label><input type="radio" name="b" checked>İlan ver</label>
+        </div>
+        <fieldset class="ilan-turu">
+          <legend>İlanın türü</legend>
+          <div class="secenekler">
+            <label class="etkinlik"><input type="radio" name="b2">Etkinlik</label>
+            <label class="kayip"><input type="radio" name="b2">Kayıp eşya</label>
+            <label class="ikinciel"><input type="radio" name="b2" class="ikinciel-sec" checked>İkinci el</label>
+          </div>
+        </fieldset>
+        <label class="etiketli">Yazın<textarea rows="2" maxlength="200">Az kullanılmış sarı çalışma lambası</textarea></label>
+        <div class="yardim">
+          <div class="satir"><button type="button">Üç fotoğraf üret</button><span class="kucuk">2 üretim hakkın kaldı</span></div>
+          <div class="kareler">
+            <label><input type="checkbox" checked><svg viewBox="0 0 120 90" role="img" aria-label="Örnek lamba çizimi 1"><rect width="120" height="90" fill="#dfe5f5"/><g transform="" fill="none" stroke="#1c2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 76h30M57 76V56L42 40l24-18"/><path d="M60 14l22 14-14 12z" fill="#ffd45e"/></g></svg><span></span></label>
+            <label><input type="checkbox"><svg viewBox="0 0 120 90" role="img" aria-label="Örnek lamba çizimi 2"><rect width="120" height="90" fill="#e6e2f3"/><g transform="translate(120 0) scale(-1 1)" fill="none" stroke="#1c2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 76h30M57 76V56L42 40l24-18"/><path d="M60 14l22 14-14 12z" fill="#ffd45e"/></g></svg><span></span></label>
+            <label><input type="checkbox"><svg viewBox="0 0 120 90" role="img" aria-label="Örnek lamba çizimi 3"><rect width="120" height="90" fill="#dcebe6"/><g transform="translate(-70 -18) scale(1.9)" fill="none" stroke="#1c2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 76h30M57 76V56L42 40l24-18"/><path d="M60 14l22 14-14 12z" fill="#ffd45e"/></g></svg><span></span></label>
+          </div>
+          <div class="satir"><button type="button">Fiyat tahmini al</button><label class="fiyat-sec"><input type="checkbox" checked>Tahmini 250-400 TL, ilana ekle</label></div>
+        </div>
+        <button class="ana">Paylaş</button>
+      </form>
+      <ul>
+        <li class="soru"><div><p class="kategori">Soru</p><p>Kütüphane hafta sonu açık mı?</p><p class="cevap">Cevap: Evet, 22.00’ye kadar.</p></div><button type="button">Oy ver · 8</button></li>
+        <li class="etkinlik"><div><p class="kategori">Etkinlik</p><p>Perşembe 18.00’de satranç turnuvası var.</p></div><button type="button">Oy ver · 5</button></li>
+        <li class="kayip"><div><p class="kategori">Kayıp eşya</p><p>B blokta siyah bir şemsiye buldum.</p></div><button type="button">Oy ver · 3</button></li>
+        <li class="ikinciel"><div><p class="kategori">İkinci el</p><p>Az kullanılmış sarı çalışma lambası</p><p class="fiyat">Tahmini 250-400 TL</p><svg viewBox="0 0 120 90" role="img" aria-label="Örnek lamba çizimi 1"><rect width="120" height="90" fill="#dfe5f5"/><g transform="" fill="none" stroke="#1c2340" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M42 76h30M57 76V56L42 40l24-18"/><path d="M60 14l22 14-14 12z" fill="#ffd45e"/></g></svg><p class="kucuk">Temsili fotoğraf, yapay zekâyla üretildi.</p></div><button type="button">Oy ver · 1</button></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
