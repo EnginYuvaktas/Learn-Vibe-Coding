@@ -1,12 +1,16 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
+import 'ikinci_el_yardimi.dart';
 import 'ilan.dart';
 import 'tema.dart';
 
 class IlanFormu extends StatefulWidget {
-  const IlanFormu({super.key, required this.paylas});
+  const IlanFormu({super.key, required this.kimlik, required this.paylas});
 
-  final Future<void> Function(String kategori, String metin) paylas;
+  final String kimlik;
+  final Future<void> Function(YeniIlan ilan) paylas;
 
   @override
   State<IlanFormu> createState() => _IlanFormuState();
@@ -19,6 +23,19 @@ class _IlanFormuState extends State<IlanFormu>
   bool _soruMu = true;
   String _tur = 'etkinlik';
   bool _bekliyor = false;
+  List<Uint8List> _fotograflar = [];
+  String? _fiyat;
+  int _gonderilen = 0;
+
+  String get _kategori => _soruMu ? 'soru' : _tur;
+
+  // Tür değişince önceki türün fotoğrafı ve fiyatı ilanda kalmasın.
+  void _kategoriSec({bool? soruMu, String? tur}) => setState(() {
+    _soruMu = soruMu ?? _soruMu;
+    _tur = tur ?? _tur;
+    _fotograflar = [];
+    _fiyat = null;
+  });
 
   @override
   bool get wantKeepAlive => true;
@@ -34,8 +51,16 @@ class _IlanFormuState extends State<IlanFormu>
     FocusScope.of(context).unfocus();
     setState(() => _bekliyor = true);
     try {
-      await widget.paylas(_soruMu ? 'soru' : _tur, _metin.text.trim());
+      await widget.paylas((
+        kategori: _kategori,
+        metin: _metin.text.trim(),
+        fotograflar: _fotograflar,
+        fiyat: _fiyat,
+      ));
       _metin.clear();
+      _fotograflar = [];
+      _fiyat = null;
+      _gonderilen++;
     } catch (_) {
       mesaj.showSnackBar(
         const SnackBar(
@@ -86,6 +111,21 @@ class _IlanFormuState extends State<IlanFormu>
             style: yazi.bodyMedium,
             decoration: yaziAlani(zemin: formAlaniRengi),
           ),
+          if (_kategori == 'ikinciel') ...[
+            const SizedBox(height: 14),
+            ValueListenableBuilder(
+              valueListenable: _metin,
+              builder: (_, deger, _) => IkinciElYardimi(
+                key: ValueKey(_gonderilen),
+                kimlik: widget.kimlik,
+                tanim: deger.text.trim(),
+                secilenler: _fotograflar,
+                fotograflariSec: (f) => setState(() => _fotograflar = f),
+                fiyat: _fiyat,
+                fiyatiSec: (f) => setState(() => _fiyat = f),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           ValueListenableBuilder(
             valueListenable: _metin,
@@ -114,7 +154,7 @@ class _IlanFormuState extends State<IlanFormu>
           Expanded(
             child: _Secenek(
               secili: _soruMu == soru,
-              dokununca: () => setState(() => _soruMu = soru),
+              dokununca: () => _kategoriSec(soruMu: soru),
               renk: _soruMu == soru ? Colors.white : zeminRengi,
               kose: 9,
               child: Text(
@@ -133,7 +173,7 @@ class _IlanFormuState extends State<IlanFormu>
 
   Widget _turDugmesi(String tur, TextTheme yazi) => _Secenek(
     secili: _tur == tur,
-    dokununca: () => setState(() => _tur = tur),
+    dokununca: () => _kategoriSec(tur: tur),
     renk: kategoriRenkleri[tur]!,
     kose: 99,
     cerceve: _tur == tur ? yaziRengi : kategoriRenkleri[tur]!,

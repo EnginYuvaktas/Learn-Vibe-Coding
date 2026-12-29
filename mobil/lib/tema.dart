@@ -76,3 +76,10 @@ InputDecoration yaziAlani({required Color zemin}) => InputDecoration(
     borderSide: BorderSide.none,
   ),
 );
+
+final acikDugme = FilledButton.styleFrom(
+  backgroundColor: zeminRengi,
+  foregroundColor: anaRenk,
+  disabledBackgroundColor: zeminRengi.withValues(alpha: 0.6),
+  disabledForegroundColor: anaRenk.withValues(alpha: 0.5),
+);

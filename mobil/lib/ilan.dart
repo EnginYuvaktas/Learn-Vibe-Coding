@@ -93,17 +93,25 @@ Future<void> oyVer(String id, String kimlik) => _ilanlar.doc(id).update({
 Future<void> tamamla(String id, bool tamamlandi) =>
     _ilanlar.doc(id).update({'tamamlandi': tamamlandi});
 
-Future<void> ilanEkle({
-  required String kategori,
-  required String metin,
-  required String kimlik,
-}) => _ilanlar.add({
-  'kategori': kategori,
-  'metin': metin,
+typedef YeniIlan = ({
+  String kategori,
+  String metin,
+  List<Uint8List> fotograflar,
+  String? fiyat,
+});
+
+Future<void> ilanEkle(YeniIlan ilan, String kimlik) => _ilanlar.add({
+  'kategori': ilan.kategori,
+  'metin': ilan.metin,
   'sahip': kimlik,
   'oyVerenler': <String>[],
   'tamamlandi': false,
   'olusturuldu': FieldValue.serverTimestamp(),
+  if (ilan.fotograflar.isNotEmpty)
+    'fotograflar': [
+      for (final f in ilan.fotograflar) _jpegBasi + base64Encode(f),
+    ],
+  'fiyat': ?ilan.fiyat,
 });
 
 Future<void> cevapla(String id, String cevap) =>

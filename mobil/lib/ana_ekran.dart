@@ -58,7 +58,9 @@ class _AnaEkranState extends State<AnaEkran> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Kampüs Panosu', style: yazi.headlineMedium),
+                    Flexible(
+                      child: Text('Kampüs Panosu', style: yazi.headlineMedium),
+                    ),
                     if (kimlik != null)
                       const FilledButton(
                         onPressed: cikisYap,
@@ -70,11 +72,8 @@ class _AnaEkranState extends State<AnaEkran> {
                 if (girisBelli && kimlik == null) _girisAlani(yazi),
                 if (kimlik != null)
                   IlanFormu(
-                    paylas: (kategori, metin) => ilanEkle(
-                      kategori: kategori,
-                      metin: metin,
-                      kimlik: kimlik,
-                    ),
+                    kimlik: kimlik,
+                    paylas: (ilan) => ilanEkle(ilan, kimlik),
                   ),
                 const SizedBox(height: 16),
                 _suzgecler(),
