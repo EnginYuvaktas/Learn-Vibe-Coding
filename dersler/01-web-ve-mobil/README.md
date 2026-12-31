@@ -31,7 +31,7 @@ Firebase projesi, Firestore veritabanı, Google girişinin ayarı, yapay zekâ s
 
 ## Dosyalar
 
-- `sunum.pdf`: dersten sonra eklenecek.
+- [`sunum.pdf`](sunum.pdf): dersin 18 sayfalık sunumu. Dersten önceki planı gösterir. Web'deki "benzer soru" adımı süre yüzünden atlandı, telefondan ilan yazma da plana derste eklendi.
 - `firestore.rules`: veritabanı kurallarının denenmiş örneği. Ana klasördeki kuralları bozarsan buradan geri al.
 
 ## Notlar
