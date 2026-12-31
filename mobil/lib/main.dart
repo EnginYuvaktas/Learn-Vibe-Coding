@@ -16,14 +16,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   // App Check, yapay zekâ isteklerinin bu uygulamadan geldiğini doğrular.
-  await FirebaseAppCheck.instance.activate(
-    providerApple: kDebugMode
-        ? const AppleDebugProvider(debugToken: _denemeBelirteci)
-        : const AppleAppAttestProvider(),
-    providerAndroid: kDebugMode
-        ? const AndroidDebugProvider(debugToken: _denemeBelirteci)
-        : const AndroidPlayIntegrityProvider(),
-  );
+  // Tarayıcı için ayarlanmadı; orada atlanır, yoksa uygulama açılmaz.
+  if (!kIsWeb) {
+    await FirebaseAppCheck.instance.activate(
+      providerApple: kDebugMode
+          ? const AppleDebugProvider(debugToken: _denemeBelirteci)
+          : const AppleAppAttestProvider(),
+      providerAndroid: kDebugMode
+          ? const AndroidDebugProvider(debugToken: _denemeBelirteci)
+          : const AndroidPlayIntegrityProvider(),
+    );
+  }
   runApp(const KampusPanosuApp());
 }
 

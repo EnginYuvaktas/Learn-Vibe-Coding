@@ -205,17 +205,13 @@ flutter run --dart-define-from-file=../ai-ayar.json
 
 Birden çok cihaz varsa hangisinde açacağını sorar.
 
-**Tarayıcıda denemek istersen** önce bir satır değiştir. Mobil uygulamadaki App Check yalnızca telefon için ayarlandı, bu hâliyle Chrome'da boş beyaz sayfa açılır. `mobil/lib/main.dart` dosyasında `await FirebaseAppCheck.instance.activate(` satırını şöyle yap:
-
-```
-if (!kIsWeb) await FirebaseAppCheck.instance.activate(
-```
-
-Sonra:
+**Telefon ya da simülatör olmadan** uygulamayı Chrome'da açabilirsin:
 
 ```
 flutter run -d chrome --dart-define-from-file=../ai-ayar.json
 ```
+
+Chrome'da yalnızca listeyi görürsün. Mobil uygulamanın Google girişi ve App Check'i telefon için ayarlandı; tarayıcıda giriş tamamlanmaz, bu yüzden ilan yazma, oy ve yapay zekâ düğmeleri de kullanılamaz. Onları telefonda, simülatörde ya da web uygulamasında dene.
 
 **Görmen gereken:** İlk derleme uzun sürer. Uygulama açılınca web'de yazdığın ilanlar listede görünür. Web'den yeni bir ilan yaz, mobilde kendiliğinden belirsin.
 
@@ -334,7 +330,7 @@ Kuralların ne yaptığı `firestore.rules` dosyasının içinde Türkçe açık
 | `firebase-config.json` bulunamıyor | 3. adımdaki ayar dosyası oluşmadı. | Ana klasörde `firebase apps:sdkconfig WEB --out firebase-config.json` çalıştır. |
 | `Property 'recaptchaSiteKey' does not exist` | Ayar dosyasında bu satır yok. | 3. adımdaki `node -e` komutunu ana klasörde çalıştır. |
 | "Fiyat tahmini alınamadı" ya da fotoğraf gelmiyor | Yapay zekâ kurulmadı, App Check kaydı eksik ya da servis yoğun. | 3. adımın yapay zekâ kısmına bak. Kurduysan bir dakika sonra yeniden dene. |
-| Mobil uygulama Chrome'da boş beyaz sayfa açıyor | App Check yalnızca telefon için ayarlı. | 5. adımdaki `kIsWeb` değişikliğini yap. |
+| Mobil uygulama Chrome'da "Giriş tamamlanmadı" diyor | Mobil uygulamanın girişi yalnızca telefon için ayarlı. | Girişi telefonda, simülatörde ya da web uygulamasında dene. |
 | iPhone'da giriş düğmesi uygulamayı kapatıyor ya da Google sayfası açılmıyor | `GoogleGiris.xcconfig` yok ya da boş. | 5. adımdaki `GoogleGiris.xcconfig` komutlarını çalıştır, uygulamayı yeniden derle. |
 | `firebase_options.dart` bulunamıyor | Mobil uygulama projene bağlanmadı. | `mobil` klasöründe `flutterfire configure` çalıştır. |
 | `google-services.json is missing` | Android bağlantı dosyası yok. | Aynı komut, platformlar arasında `android` olsun. |
@@ -366,4 +362,4 @@ Yaptığını herkesle paylaşmak istersen [katkı notuna](CONTRIBUTING.md) bak.
 
 ---
 
-Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. 31 Aralık'ta repodaki koda göre yenilendi. Web uygulaması yapay zekâ kurulmadan, Firebase'in yerel deneme sunucularında sahte bir kullanıcıyla denendi: ilan, oy, cevap ve silme çalıştı. Mobil uygulamanın tarayıcıda açılması da denendi. Yapay zekâ ve iPhone simülatörü ders bilgisayarında çalıştı. Windows, Android telefon, gerçek iPhone ve `GoogleGiris.xcconfig` komutları henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.
+Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. 31 Aralık'ta repodaki koda göre yenilendi. Web uygulaması yapay zekâ kurulmadan, Firebase'in yerel deneme sunucularında sahte bir kullanıcıyla denendi: ilan, oy, cevap ve silme çalıştı. Mobil uygulamanın Chrome'da açılıp listeyi göstermesi de denendi. Yapay zekâ ve iPhone simülatörü ders bilgisayarında çalıştı. Windows, Android telefon, gerçek iPhone ve `GoogleGiris.xcconfig` komutları henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.
