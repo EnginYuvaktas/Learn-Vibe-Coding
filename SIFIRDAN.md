@@ -4,7 +4,7 @@
 
 Kod yazmayı bilmen gerekmiyor. Adımları sırayla yap; her birinin sonunda ne görmen gerektiği yazıyor.
 
-> Uygulamayı baştan yapmak değil, hazır kodu indirip çalıştırmak istiyorsan [kurulum rehberine](KURULUM.md) git.
+> Uygulamayı baştan yapmak değil, hazır kodu indirip çalıştırmak istiyorsan [kurulum rehberine](KURULUM.md) git. Takıldığın yerde derste çıkan bitmiş koda bakabilirsin: [web](web) ve [mobil](mobil).
 
 **Karar ver ve hazırlan**
 
@@ -349,7 +349,7 @@ App Check, yapay zekâ isteklerinin gerçekten senin sayfandan geldiğini denetl
 3. Firebase konsolunda **Security > App Check > Apps** bölümünde web uygulamanı **reCAPTCHA Enterprise** ile kaydet ve bu anahtarı gir.
 4. Anahtarı `firebase-config.json` dosyasına `recaptchaSiteKey` adıyla ekle. Bu anahtar gizli değildir, ama dosyanın kendisi yine Git'e girmez.
 
-Kendi bilgisayarında denerken App Check bir **hata ayıklama belirteci** ister. Claude Code'a "App Check hata ayıklama belirtecini kullanarak yerelde denememi sağla, belirteci koda ya da Git'e yazma" de; belirteci **Apps** listesinde uygulamanın menüsünden kaydedersin. İşin bitince oradan sil. Ayrıntısı [resmî sayfada](https://firebase.google.com/docs/app-check/web/debug-provider).
+Yapay zekâ düğmeleri yayınladığın sayfada çalışır. Kendi bilgisayarında, `localhost` adresinde denemek için App Check bir **hata ayıklama belirteci** ister. Nasıl alınacağı ve nereye ekleneceği [kurulum rehberinin 4. bölümünün](KURULUM.md#4-web-uygulamasını-çalıştır) sonunda. İşin bitince belirteci sil. Ayrıntısı [resmî sayfada](https://firebase.google.com/docs/app-check/web/debug-provider).
 
 Servis, bir kişiye dakikada 100 istek hakkı veriyor. Derste bunu 10'a indirdik. Yeri: Google Cloud konsolunda **Firebase AI Logic API > Manage > Quotas & System Limits**. [Sınırlar sayfası](https://firebase.google.com/docs/ai-logic/quotas).
 
@@ -449,7 +449,19 @@ Mobil uygulamada giren kişi kategori seçip ilan yazabilsin, sorulara cevap ver
 
 **Dene:** Telefondan bir soru yaz, web'de görün, cevapla, sonra sil.
 
-Ders burada bitti. Yapay zekâ fotoğrafı ve fiyat tahmini derste mobile eklenmedi. Gerçek telefona kurmak için [Android](KURULUM.md#6-android-telefona-kur) ve [iPhone](KURULUM.md#7-iphoneda-kullan) bölümlerine bak.
+### Adım 5: Telefonda yapay zekâ (isteğe bağlı)
+
+Derste canlı kısım 4. adımda bitti. Fotoğraf üretme ve fiyat tahminini telefona dersten hemen sonra ekledik. Web'de [10. bölümü](#10-yapay-zekâ-özellikleri) yaptıysan bunu da isteyebilirsin:
+
+```
+Web'deki "Üç fotoğraf üret" ve "Fiyat tahmini al" özelliklerini mobil uygulamaya da ekle; aynı modelleri ve aynı kuralları kullan, model adlarını kökteki ai-ayar.json dosyasından al. App Check'i telefon için kur, denemede hata ayıklama belirteci kullan, belirteci koda ya da Git'e yazma. Paketleri eklemeden önce adlarını yazıp bana sor.
+```
+
+Yeni paketler yüzünden iPhone derlemesi yine birkaç dakika sürer. Uygulamanın terminale yazdığı belirteci Firebase konsolunda **Security > App Check > Apps** bölümünde telefon uygulamana ekle.
+
+**Dene:** İkinci el ilanında üç fotoğraf üret, ikisini seç, paylaş, web'de aynı göründüğüne bak. Bizde üç fotoğraf 32 saniyede geldi.
+
+Gerçek telefona kurmak için [Android](KURULUM.md#6-android-telefona-kur) ve [iPhone](KURULUM.md#7-iphoneda-kullan) bölümlerine bak.
 
 ## 12. Telefondan yönet
 
@@ -521,7 +533,7 @@ Diğer hatalar [kurulum rehberinin tablosunda](KURULUM.md#10-sık-görülen-hata
 
 ## 15. Hangi adımlar denendi?
 
-- **Derste ve provada Mac'te çalıştı:** Claude Code ile web uygulaması, Google girişi, kurallar, yayın, Agent Platform ile fotoğraf ve fiyat, iPhone simülatöründe mobil uygulama, Remote Control.
+- **Derste ve provada Mac'te çalıştı:** Claude Code ile web uygulaması, Google girişi, kurallar, yayın, Agent Platform ile fotoğraf ve fiyat, iPhone simülatöründe mobil uygulama, Remote Control. Telefondaki fotoğraf ve fiyat dersten hemen sonra simülatörde denendi.
 - **Ayrıca denendi:** [Örnek kurallar](dersler/01-web-ve-mobil/firestore.rules) 43 durumda, Firebase'in yerel deneme veritabanında.
 - **Denenmedi:** Windows ve Linux'ta baştan sona kurulum, Android'de Google girişi, Gemini Developer API ile ücretsiz yol, App Check'i konsoldan elle kurma, GitHub'a gönderme komutu. Bunlar resmî belgelere göre yazıldı.
 - **İstek metinleri** derstekilerin tek başına çalışacak hâle getirilmiş biçimi. Bu hâlleriyle baştan sona denenmedi. Claude Code her seferinde biraz farklı yazar, senin ekranın dersteki ile aynı olmayacak.
@@ -530,4 +542,4 @@ Takıldığın adımı reponun **Issues** bölümüne yazabilirsin. Hata metnind
 
 ---
 
-29 Aralık 2026'da hazırlandı. Üyelikler, kotalar, model ve menü adları değişebilir; güncel hâli için bağlantı verilen resmî sayfalara bak.
+29 Aralık 2026'da hazırlandı, 31 Aralık'ta repodaki koda göre güncellendi. Üyelikler, kotalar, model ve menü adları değişebilir; güncel hâli için bağlantı verilen resmî sayfalara bak.

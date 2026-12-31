@@ -12,12 +12,10 @@ Nereden başlamalısın?
 
 Kampüsteki sorular, etkinlikler, kayıp eşyalar ve ikinci el ilanları için ortak bir pano. Bir web uygulaması ve bir mobil uygulama aynı veritabanını kullanır: web'de yazılan ilan telefonda anında görünür. 29 Aralık 2026'daki çevrim içi derste Claude Code ile canlı yazıldı.
 
-> **Durum:** Uygulamanın kodu, yani `web` ve `mobil` klasörleri, henüz eklenmedi. O zamana kadar sıfırdan anlatan belgeyi izleyebilirsin.
-
 - Panoyu herkes okur. Google ile girince yazarsın: soru, etkinlik, kayıp eşya ya da ikinci el.
 - Her ilana bir oy verirsin, çok oy alan üste çıkar.
-- Kendi ilanını tamamlandı diye işaretler ya da silersin.
-- Web'de ikinci el ilanı için yapay zekâ fotoğraf üretir ve fiyat tahmin eder.
+- Bir soruya cevap yazar, kendi ilanını tamamlandı diye işaretler ya da silersin.
+- İkinci el ilanı için yapay zekâya üç fotoğraf ürettirir, fiyat tahmini alırsın.
 - Liste web'de ve mobilde kendiliğinden güncellenir.
 
 ## Kurmadan dene
@@ -66,12 +64,15 @@ Kimin ne yazabileceğini `firestore.rules` belirler: herkes okur, giren kişi ya
 ## Klasörler
 
 ```
-web/                         web uygulaması (eklenecek)
-mobil/                       Flutter uygulaması (eklenecek)
+web/                         web uygulaması
+mobil/                       Flutter uygulaması
 dersler/                     ders notları ve sunumlar
 araclar/                     commit'ten önce anahtar arayan kontrol
 firebase.json                Firebase yayın ayarı
-firestore.rules              veritabanı kuralları (kodla birlikte eklenecek)
+firestore.rules              veritabanı kuralları
+ai-ayar.json                 kullanılan yapay zekâ modellerinin adları
+TASARIM.md                   derste seçilen tasarımın kuralları
+taslaklar.html               derste karşılaştırılan iki tasarım taslağı
 firebase-config.ornek.json   ayar dosyasının örneği
 SIFIRDAN.md                  dersteki uygulamayı baştan yapma
 KURULUM.md                   hazır kodu çalıştırma

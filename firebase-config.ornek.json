@@ -4,5 +4,6 @@
   "projectId": "PROJE_KIMLIGIN",
   "storageBucket": "PROJE_KIMLIGIN.firebasestorage.app",
   "messagingSenderId": "BURAYA_KENDI_PROJENIN_DEGERI",
-  "appId": "BURAYA_KENDI_PROJENIN_DEGERI"
+  "appId": "BURAYA_KENDI_PROJENIN_DEGERI",
+  "recaptchaSiteKey": ""
 }

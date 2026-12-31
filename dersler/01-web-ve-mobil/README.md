@@ -21,6 +21,9 @@ Boş bir klasörden başlayıp Kampüs Panosu'nun web uygulamasını, sonra ayn�
 1. Aynı ilanların canlı listesi.
 2. Google girişi, oy ve tamamlandı işareti.
 3. Telefondan ilan yazma, cevap verme, silme ve süzme.
+4. Dersten hemen sonra: telefonda fotoğraf üretme ve fiyat tahmini.
+
+Bitmiş kod: [web](../../web) ve [mobil](../../mobil).
 
 ## Derste hazır olanlar
 

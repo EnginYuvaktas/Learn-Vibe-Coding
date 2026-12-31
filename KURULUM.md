@@ -78,7 +78,7 @@ Sonra anahtar kontrolünü aç. Bu, gerçek bir anahtarı ya da ayar dosyasını
 git config core.hooksPath .githooks
 ```
 
-**Görmen gereken:** Klasörde `web`, `mobil` ve `firebase.json` durur. `web` ve `mobil` yoksa uygulamanın kodu henüz eklenmemiştir. Bundan sonra "ana klasör" dediğim yer burası.
+**Görmen gereken:** Klasörde `web`, `mobil` ve `firebase.json` durur. Bundan sonra "ana klasör" dediğim yer burası.
 
 ## 3. Firebase projeni aç
 
@@ -112,6 +112,12 @@ firebase apps:sdkconfig WEB --out firebase-config.json
 
 İlk komut bir Hosting sitesi açmayı önerebilir, kabul et; yayın adresin o olacak. İkinci komut `firebase-config.json` dosyasını oluşturur. Biçimini `firebase-config.ornek.json` dosyasından görebilirsin.
 
+Uygulama bu dosyada bir de `recaptchaSiteKey` satırı bekler. Şimdilik boş olarak ekle:
+
+```
+node -e "const f='firebase-config.json',fs=require('fs'),c=JSON.parse(fs.readFileSync(f));c.recaptchaSiteKey='';fs.writeFileSync(f,JSON.stringify(c,null,2))"
+```
+
 Son olarak veritabanı kurallarını yükle:
 
 ```
@@ -120,7 +126,13 @@ firebase deploy --only firestore:rules
 
 **Görmen gereken:** Son komut "Deploy complete!" yazar. Konsolda Firestore'un **Rules** sekmesinde `ilanlar` ile başlayan kuralları görürsün.
 
-**Yapay zekâ özelliklerini de istiyorsan** (fiyat tahmini, fotoğraf) servisi ve App Check korumasını [Sıfırdan belgesinin 10. bölümündeki](SIFIRDAN.md#10-yapay-zekâ-özellikleri) gibi aç; dersteki kod **Agent Platform** seçeneğini kullanıyor. İstemiyorsan bu adımı geç. Uygulamanın kodu eklenince onu yapay zekâsız çalıştırmanın yolu da buraya yazılacak.
+### Yapay zekâ: ister kur, ister geç
+
+**Kurmazsan** `recaptchaSiteKey` boş kalsın. Giriş, ilan, oy, cevap ve silme çalışır. İkinci el ilanındaki "Üç fotoğraf üret" ve "Fiyat tahmini al" düğmeleri görünür ama hata mesajı verir. Tarayıcının konsolunda reCAPTCHA uyarısı çıkar, geçebilirsin.
+
+**Kurarsan** servisi ve App Check korumasını [Sıfırdan belgesinin 10. bölümündeki](SIFIRDAN.md#10-yapay-zekâ-özellikleri) gibi aç, oluşturduğun anahtarı `recaptchaSiteKey` karşısına yaz. Bu kod **Agent Platform** seçeneğini kullanır, yani Blaze planı gerekir. Kullanılan modellerin adları `ai-ayar.json` dosyasında; bir model kapanırsa oradan değiştirirsin.
+
+Sayfanı yayınlarsan giriş yapan herkes bu düğmeleri senin hesabından kullanır. Kişi başı 3 üretim sınırı yalnızca uygulamanın içinde denetleniyor, bilen biri aşabilir. Kişi başı istek sınırını düşür ve bütçe uyarısı kur.
 
 <details>
 <summary>Bu ayarlar neden repoda yok, gizli mi?</summary>
@@ -143,6 +155,18 @@ npm run dev
 
 Durdurmak için terminalde `Ctrl+C`'ye bas.
 
+**Yapay zekâyı kurduysan** düğmeler yayınladığın sayfada çalışır, `localhost` adresinde çalışmaz, çünkü App Check bu adresi tanımaz. Yerelde de denemek istersen:
+
+1. `web/index.html` dosyasında `<head>` satırının altına geçici olarak şunu ekle:
+
+   ```
+   <script>self.FIREBASE_APPCHECK_DEBUG_TOKEN = true</script>
+   ```
+
+2. Sayfayı yenile, tarayıcının konsolunda yazan belirteci kopyala.
+3. Firebase konsolunda **Security > App Check > Apps** bölümünde web uygulamanın menüsünden **Manage debug tokens**'ı aç ve belirteci ekle.
+4. İşin bitince satırı ve belirteci sil. Satırı yayınlama, belirteci koda ya da Git'e yazma.
+
 ## 5. Mobil uygulamayı çalıştır
 
 Mobil uygulama da senin Firebase projene bağlanır. Bir kez `flutterfire` aracını kur:
@@ -161,23 +185,43 @@ flutterfire configure "--platforms=android,web"
 
 Mac'te iPhone için de çalışacaksan son satırda `"--platforms=android,ios,web"` yaz.
 
-Bu komut `firebase_options.dart` ve `google-services.json` gibi dosyaları üretir. Hepsi `.gitignore`'da, repoya girmezler.
+Bu komut `firebase_options.dart` ve `google-services.json` gibi dosyaları üretir. Hepsi `.gitignore`'da, repoya girmezler. Google girişini konsolda bu komuttan sonra açtıysan komutu yinele, yoksa giriş bilgileri dosyalara yazılmaz.
 
-Şimdi çalıştır:
-
-```
-flutter run
-```
-
-Birden çok cihaz varsa hangisinde açacağını sorar. Telefonun ya da emülatörün yoksa tarayıcıda da deneyebilirsin:
+**Mac'te iPhone için** Google girişinin iki değerini ayrı bir dosyaya yazdır. Komutları `mobil` klasöründe çalıştır:
 
 ```
-flutter run -d chrome
+P=ios/Runner/GoogleService-Info.plist
+echo "GOOGLE_CLIENT_ID=$(/usr/libexec/PlistBuddy -c 'Print CLIENT_ID' $P)" > ios/Flutter/GoogleGiris.xcconfig
+echo "GOOGLE_REVERSED_CLIENT_ID=$(/usr/libexec/PlistBuddy -c 'Print REVERSED_CLIENT_ID' $P)" >> ios/Flutter/GoogleGiris.xcconfig
+```
+
+`GoogleGiris.xcconfig` da `.gitignore`'da. İçinde iki satır olmalı; değerler boşsa Google girişini konsolda aç ve `flutterfire configure` komutunu yinele.
+
+Şimdi çalıştır. Komutun sonundaki dosya, yapay zekâ modellerinin adlarını verir:
+
+```
+flutter run --dart-define-from-file=../ai-ayar.json
+```
+
+Birden çok cihaz varsa hangisinde açacağını sorar.
+
+**Tarayıcıda denemek istersen** önce bir satır değiştir. Mobil uygulamadaki App Check yalnızca telefon için ayarlandı, bu hâliyle Chrome'da boş beyaz sayfa açılır. `mobil/lib/main.dart` dosyasında `await FirebaseAppCheck.instance.activate(` satırını şöyle yap:
+
+```
+if (!kIsWeb) await FirebaseAppCheck.instance.activate(
+```
+
+Sonra:
+
+```
+flutter run -d chrome --dart-define-from-file=../ai-ayar.json
 ```
 
 **Görmen gereken:** İlk derleme uzun sürer. Uygulama açılınca web'de yazdığın ilanlar listede görünür. Web'den yeni bir ilan yaz, mobilde kendiliğinden belirsin.
 
-**Google girişi telefonda ek ayar ister.** Android'de uygulamanın SHA-1 imza değerini Firebase konsolunda **Project settings** altındaki Android uygulamana eklersin, sonra `flutterfire configure` komutunu yinelersin. iPhone'un ayarı uygulamanın koduyla birlikte buraya yazılacak. Giriş yapmadan da listeyi okuyabilirsin.
+**Google girişi telefonda ek ayar ister.** Android'de uygulamanın SHA-1 imza değerini Firebase konsolunda **Project settings** altındaki Android uygulamana eklersin, sonra `flutterfire configure` komutunu yinelersin. iPhone'un ayarı yukarıdaki iki satırlık dosya. Giriş yapmadan da listeyi okuyabilirsin.
+
+**Telefonda yapay zekâ** Blaze planından başka App Check kaydı da ister. Uygulama ilk açılışta terminale bir hata ayıklama belirteci yazar. Onu Firebase konsolunda **Security > App Check > Apps** bölümünde iPhone ya da Android uygulamanın menüsünden **Manage debug tokens** ile ekle. Belirteci koda ya da Git'e yazma.
 
 ## 6. Android telefona kur
 
@@ -195,7 +239,7 @@ Kendi derlediğin uygulamayı kurmanın iki yolu var.
 4. `mobil` klasöründe çalıştır:
 
 ```
-flutter run --release
+flutter run --release --dart-define-from-file=../ai-ayar.json
 ```
 
 Kabloyu çıkarsan da uygulama telefonda kalır.
@@ -203,12 +247,13 @@ Kabloyu çıkarsan da uygulama telefonda kalır.
 **Dosyayla:** Arkadaşına göndermek için. `mobil` klasöründe çalıştır:
 
 ```
-flutter build apk
+flutter build apk --dart-define-from-file=../ai-ayar.json
 ```
 
 Dosya `mobil/build/app/outputs/flutter-apk/app-release.apk` yolunda oluşur. Telefona gönder ve aç. Android, dosyayı açtığın uygulamaya **bilinmeyen uygulama yükleme** izni ister; yalnızca güvendiğin dosya için ver.
 
 - Bu dosya senin Firebase projene bağlıdır. Kuran ve giriş yapan herkes senin panona yazar.
+- `--release` ile ya da APK olarak kurulan uygulamada yapay zekâ düğmeleri ayrı bir kayıt ister: Android'de Play Integrity, iPhone'da App Attest. Bunu denemedik. Panonun geri kalanı bundan etkilenmez.
 - Dosya deneme imzasıyla gelir. Google Play için [kendi imzanı oluşturman](https://docs.flutter.dev/deployment/android) gerekir.
 - Android, geliştiricisi doğrulanmamış uygulamaların kurulumunu ülke ülke kısıtlıyor. 28 Aralık 2026'da Türkiye listede yoktu, dünya geneline 2027'de yayılması planlanıyor. Kabloyla kurulum bundan etkilenmiyor. Öğrenciler için 50 cihaza kadar ücretsiz bir hesap türü de var. Güncel durum [Android'in sayfasında](https://developer.android.com/developer-verification/guides).
 
@@ -228,7 +273,7 @@ Dosya `mobil/build/app/outputs/flutter-apk/app-release.apk` yolunda oluşur. Tel
 
 2. Solda **Runner**'ı, sonra **Signing & Capabilities**'i seç. **Team** alanında Apple hesabını ekle ve seç.
 3. **Bundle Identifier**'ı kendine özel yap, örneğin `com.adinsoyadin.kampuspanosu`. Aynı ad başkasında olamaz.
-4. Ad değiştiği için Firebase bağlantısını yenile:
+4. Ad değiştiği için Firebase bağlantısını yenile, sonra [5. adımdaki](#5-mobil-uygulamayı-çalıştır) `GoogleGiris.xcconfig` komutlarını yinele:
 
    ```
    flutterfire configure "--platforms=android,ios,web"
@@ -238,7 +283,7 @@ Dosya `mobil/build/app/outputs/flutter-apk/app-release.apk` yolunda oluşur. Tel
 6. Uygulamayı kur:
 
    ```
-   flutter run --release
+   flutter run --release --dart-define-from-file=../ai-ayar.json
    ```
 
 7. Telefon uygulamayı açmazsa **Ayarlar > Genel > VPN ve Cihaz Yönetimi** bölümünde kendi hesabına güven.
@@ -287,6 +332,10 @@ Kuralların ne yaptığı `firestore.rules` dosyasının içinde Türkçe açık
 | `flutterfire` bulunamıyor | Dart araçlarının klasörü PATH'te değil. | Aynı komutu şöyle yaz: `dart pub global run flutterfire_cli:flutterfire configure "--platforms=android,web"` |
 | `npm install` sırasında `EBADENGINE` | Node.js eski. | Node.js'in güncel LTS sürümünü kur. |
 | `firebase-config.json` bulunamıyor | 3. adımdaki ayar dosyası oluşmadı. | Ana klasörde `firebase apps:sdkconfig WEB --out firebase-config.json` çalıştır. |
+| `Property 'recaptchaSiteKey' does not exist` | Ayar dosyasında bu satır yok. | 3. adımdaki `node -e` komutunu ana klasörde çalıştır. |
+| "Fiyat tahmini alınamadı" ya da fotoğraf gelmiyor | Yapay zekâ kurulmadı, App Check kaydı eksik ya da servis yoğun. | 3. adımın yapay zekâ kısmına bak. Kurduysan bir dakika sonra yeniden dene. |
+| Mobil uygulama Chrome'da boş beyaz sayfa açıyor | App Check yalnızca telefon için ayarlı. | 5. adımdaki `kIsWeb` değişikliğini yap. |
+| iPhone'da giriş düğmesi uygulamayı kapatıyor ya da Google sayfası açılmıyor | `GoogleGiris.xcconfig` yok ya da boş. | 5. adımdaki `GoogleGiris.xcconfig` komutlarını çalıştır, uygulamayı yeniden derle. |
 | `firebase_options.dart` bulunamıyor | Mobil uygulama projene bağlanmadı. | `mobil` klasöründe `flutterfire configure` çalıştır. |
 | `google-services.json is missing` | Android bağlantı dosyası yok. | Aynı komut, platformlar arasında `android` olsun. |
 | `Missing or insufficient permissions` | Kurallar yüklenmedi ya da ilan kurallara uymuyor. | Ana klasörde `firebase deploy --only firestore:rules` çalıştır. Giriş yaptığına ve metnin 1-200 karakter olduğuna bak. |
@@ -308,7 +357,6 @@ Pano bilerek küçük tutuldu. Ekleyebileceğin şeyler, kolaydan zora:
 - **Etkinlik tarihi:** Etkinlik ilanlarına tarih alanı, geçmiş etkinlikleri gizleme. Yeni alan eklediğinde `firestore.rules` dosyasını da güncelle.
 - **Şikâyet düğmesi:** Uygunsuz ilanı bildirme ve belli sayıda bildirimde gizleme.
 - **Benzer soru:** Yeni soru gönderilmeden önce daha önce cevaplanmış benzerini gösterme. İstek metni [Sıfırdan belgesinde](SIFIRDAN.md#10-yapay-zekâ-özellikleri).
-- **Telefonda yapay zekâ:** Fotoğraf üretme ve fiyat tahmini derste yalnızca web'e eklendi.
 - **Kendi fotoğrafın:** Kayıp eşya ilanına telefondan resim ekleme. Küçültülmüş resim ilanın içinde durabilir; büyük dosyalar için Cloud Storage, yani Blaze planı gerekir.
 - **Bildirim:** Yeni ilan gelince telefona haber verme. Firebase Cloud Messaging ücretsizdir. Otomatik göndermek için Cloud Functions, yani Blaze planı gerekir. iPhone'da ücretli Apple üyeliği de ister.
 
@@ -318,4 +366,4 @@ Yaptığını herkesle paylaşmak istersen [katkı notuna](CONTRIBUTING.md) bak.
 
 ---
 
-Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. 29 Aralık'ta Google girişi ve yeni veritabanı kuralları eklendi. Web'in derlenmesi, veritabanı kuralları ve mobil iskeletin tarayıcı derlemesi Linux'ta denendi. Windows, Android telefon ve gerçek iPhone adımları resmî belgelere göre yazıldı, henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.
+Bu rehber 28 Aralık 2026'da Node.js 24.24, Firebase CLI 16.0, Vite 8.4, Flutter 3.50 ve FlutterFire CLI 1.5 ile hazırlandı. 31 Aralık'ta repodaki koda göre yenilendi. Web uygulaması yapay zekâ kurulmadan, Firebase'in yerel deneme sunucularında sahte bir kullanıcıyla denendi: ilan, oy, cevap ve silme çalıştı. Mobil uygulamanın tarayıcıda açılması da denendi. Yapay zekâ ve iPhone simülatörü ders bilgisayarında çalıştı. Windows, Android telefon, gerçek iPhone ve `GoogleGiris.xcconfig` komutları henüz denenmedi. Kotalar, ücretler ve menü adları değişebilir; güncel hâli için bağlantı verilen sayfalara bak.
